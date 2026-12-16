@@ -1,28 +1,24 @@
-import { useMemo } from 'react';
 import './ParticleLayer.css';
 
-export default function ParticleLayer({ kind = 'dust', count = 24 }) {
-  const particles = useMemo(() => {
-    return Array.from({ length: count }, (_, i) => ({
-      id: i,
-      left: Math.random() * 100,
-      delay: Math.random() * 6,
-      duration: 4 + Math.random() * 5,
-      scale: 0.5 + Math.random() * 0.9,
-    }));
-  }, [count]);
+// Fixed pseudo-random spread: looks scattered, stays stable between renders.
+const spread = (i, salt) => {
+  const n = Math.sin(i * 127.1 + salt * 311.7) * 43758.5453;
+  return n - Math.floor(n);
+};
 
+export default function ParticleLayer({ kind = 'dust', count = 24 }) {
   return (
     <div className={`particle-layer particle-layer--${kind}`} aria-hidden="true">
-      {particles.map((p) => (
+      {Array.from({ length: count }, (_, i) => (
         <span
-          key={p.id}
+          key={i}
           className="particle"
           style={{
-            left: `${p.left}%`,
-            animationDelay: `${p.delay}s`,
-            animationDuration: `${p.duration}s`,
-            transform: `scale(${p.scale})`,
+            left: `${spread(i, 1) * 100}%`,
+            '--y': `${spread(i, 2) * 100}cqh`,
+            animationDelay: `${spread(i, 3) * -9}s`,
+            animationDuration: `${5 + spread(i, 4) * 6}s`,
+            scale: 0.5 + spread(i, 5) * 0.9,
           }}
         />
       ))}

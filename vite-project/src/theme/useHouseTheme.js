@@ -1,46 +1,44 @@
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import { HOUSES } from './houses';
 
 const STORAGE_KEY = 'hp-house';
-
-try {
-  localStorage.removeItem(STORAGE_KEY);
-} catch {
-  // storage unavailable (private browsing, etc) — nothing to clear
-}
+const listeners = new Set();
 
 function readStoredHouse() {
   try {
     const value = localStorage.getItem(STORAGE_KEY);
-    return value && HOUSES[value] ? value : null;
+    return value && Object.hasOwn(HOUSES, value) ? value : null;
   } catch {
-    return null;
+    return null; // storage unavailable (private browsing, etc)
   }
 }
 
-function writeStoredHouse(id) {
+// One shared value, so every component using the hook sees the same house.
+let current = readStoredHouse();
+
+function applyHouseAttribute() {
+  document.documentElement.setAttribute('data-house', current ?? 'default');
+}
+applyHouseAttribute();
+
+function setHouse(id) {
+  current = id;
   try {
-    localStorage.setItem(STORAGE_KEY, id);
+    if (id) localStorage.setItem(STORAGE_KEY, id);
+    else localStorage.removeItem(STORAGE_KEY);
   } catch {
-    // storage unavailable (private browsing, etc) — theme just won't persist
+    // theme just won't persist
   }
+  applyHouseAttribute();
+  listeners.forEach((notify) => notify());
 }
 
-function applyHouseAttribute(id) {
-  document.documentElement.setAttribute('data-house', id ?? 'default');
+function subscribe(notify) {
+  listeners.add(notify);
+  return () => listeners.delete(notify);
 }
 
 export function useHouseTheme() {
-  const [house, setHouseState] = useState(() => readStoredHouse());
-
-  useEffect(() => {
-    applyHouseAttribute(house);
-  }, [house]);
-
-  const setHouse = (id) => {
-    writeStoredHouse(id);
-    setHouseState(id);
-  };
-
+  const house = useSyncExternalStore(subscribe, () => current);
   return { house, setHouse };
 }

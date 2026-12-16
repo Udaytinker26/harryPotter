@@ -10,7 +10,8 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #f3d382;
+  background: var(--particle-color);
+  box-shadow: 0 0 8px var(--particle-color);
   transform: translate(-50%, -50%);
   opacity: 0;
 }

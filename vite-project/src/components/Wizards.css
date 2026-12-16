@@ -1,0 +1,149 @@
+.wizards {
+  background: linear-gradient(to bottom, var(--night), var(--bg-deep) 60%, var(--night));
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(1rem, 2vw, 1.8rem);
+  margin-top: 3.2rem;
+}
+
+.card {
+  width: 100%;
+  height: 410px;
+  padding: 0;
+  background: none;
+  border: none;
+  perspective: 1200px;
+}
+
+.card-inner {
+  position: relative;
+  display: block;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.9s var(--ease);
+}
+
+.card:hover .card-inner {
+  transform: rotateY(-12deg) translateY(-6px);
+}
+
+.card.is-flipped .card-inner {
+  transform: rotateY(180deg);
+}
+
+.card.is-flipped:hover .card-inner {
+  transform: rotateY(172deg) translateY(-6px);
+}
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 1.4rem;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 10px;
+  border: 2px solid var(--trim);
+  box-shadow: inset 0 0 0 5px var(--cloth-deep), inset 0 0 0 6px var(--trim), 0 18px 34px rgba(0, 0, 0, 0.45);
+}
+
+.card-front {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: radial-gradient(circle at 50% 36%, var(--cloth), var(--cloth-deep) 78%);
+}
+
+.card-portrait {
+  display: grid;
+  place-items: center;
+  width: 172px;
+  height: 172px;
+  margin-bottom: 1.5rem;
+  border-radius: 50%;
+  border: 2px solid var(--trim);
+  background: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.14), rgba(0, 0, 0, 0.4));
+}
+
+.emblem {
+  --hole: var(--cloth-deep);
+  width: 104px;
+  height: 104px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+
+.emblem .solid { fill: var(--ink); stroke-width: 1.5; }
+.emblem .hole { fill: var(--hole); stroke: none; }
+.emblem .cut { stroke: var(--hole); stroke-width: 3.4; }
+.emblem .thick { stroke-width: 10; }
+
+.card-name {
+  font-family: var(--caps);
+  font-weight: 600;
+  font-size: 1.3rem;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.card-known {
+  margin-top: 0.4rem;
+  font-size: 1.1rem;
+  font-style: italic;
+  line-height: 1.3;
+  color: #f4ead4;
+}
+
+.card-back {
+  transform: rotateY(180deg);
+  gap: 0.7rem;
+  text-align: left;
+  color: #2d1c0d;
+  background: radial-gradient(circle at 40% 30%, #f1e2bf, #d8bf8d);
+}
+
+.card-back .card-name {
+  color: #2d1c0d;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid rgba(45, 28, 13, 0.4);
+}
+
+.card-row {
+  line-height: 1.25;
+  font-size: 1.1rem;
+}
+
+.card-row i {
+  display: block;
+  font-size: 1rem;
+  color: #74491c;
+}
+
+.card-fact {
+  margin-top: auto;
+  font-size: 1.08rem;
+  line-height: 1.32;
+}
+
+@media (max-width: 1080px) {
+  .cards {
+    grid-template-columns: repeat(2, 1fr);
+    max-width: 640px;
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 540px) {
+  .cards {
+    grid-template-columns: minmax(0, 320px);
+    justify-content: center;
+  }
+}

@@ -1,27 +1,26 @@
 .navbar {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
+  inset: 0 0 auto;
   z-index: 50;
-  padding: 1.6rem 4vw;
-  background: linear-gradient(to bottom, rgba(5, 4, 2, 0.55), rgba(5, 4, 2, 0));
-  transition: background 0.5s ease, padding 0.4s ease, box-shadow 0.4s ease;
+  padding: 1.4rem var(--gutter);
+  background: linear-gradient(to bottom, rgba(5, 7, 15, 0.7), rgba(5, 7, 15, 0));
+  border-bottom: 1px solid transparent;
+  transition: background 0.5s ease, padding 0.4s ease, border-color 0.4s ease;
 }
 
 .navbar--scrolled {
-  padding: 0.9rem 4vw;
-  background: rgba(8, 7, 4, 0.86);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
-  border-bottom: 1px solid var(--glow);
+  padding-block: 0.7rem;
+  background: rgba(5, 7, 15, 0.9);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom-color: var(--line);
 }
 
 .navbar-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 2rem;
   max-width: 1400px;
   margin: 0 auto;
 }
@@ -35,77 +34,78 @@
 }
 
 .navbar-crest {
-  width: 30px;
-  height: 30px;
-  color: var(--accent);
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
   filter: drop-shadow(0 0 6px var(--glow));
 }
 
 .navbar-brand-text {
-  font-family: 'Cinzel Decorative', 'Cinzel', 'Playfair Display', serif;
+  font-family: var(--display);
+  font-weight: 700;
   font-size: 1.3rem;
-  letter-spacing: 0.08em;
-  text-shadow: 0 0 16px var(--glow);
 }
 
 .navbar-links {
   display: flex;
-  gap: 2.4rem;
+  gap: clamp(1.2rem, 2.2vw, 2.4rem);
 }
 
 .navbar-link {
   position: relative;
-  color: rgba(238, 224, 195, 0.88);
+  padding: 0.4rem 0;
+  color: var(--text);
   text-decoration: none;
-  font-family: 'Cinzel', 'EB Garamond', serif;
-  font-size: 0.92rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  padding-bottom: 0.3rem;
+  font-family: var(--caps);
+  font-size: 0.98rem;
+  white-space: nowrap;
+  transition: color 0.3s ease;
 }
 
 .navbar-link::after {
   content: '';
   position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 0%;
+  inset: auto 0 0;
   height: 1px;
   background: var(--accent);
   box-shadow: 0 0 8px var(--glow);
-  transition: width 0.35s ease;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s var(--ease);
 }
 
-.navbar-link:hover {
+.navbar-link:hover,
+.navbar-link.is-active {
   color: var(--accent);
 }
 
-.navbar-link:hover::after {
-  width: 100%;
+.navbar-link:hover::after,
+.navbar-link.is-active::after {
+  transform: scaleX(1);
 }
 
 .navbar-toggle {
   display: none;
   flex-direction: column;
   justify-content: center;
-  gap: 5px;
-  width: 32px;
-  height: 32px;
+  align-items: center;
+  gap: 6px;
+  width: 44px;
+  height: 44px;
+  margin-right: -8px;
   background: transparent;
   border: none;
-  cursor: pointer;
 }
 
 .navbar-toggle span {
-  display: block;
-  height: 1.5px;
-  width: 100%;
+  height: 2px;
+  width: 26px;
   background: var(--accent);
   transition: transform 0.3s ease, opacity 0.3s ease;
 }
 
 .navbar-toggle.is-open span:nth-child(1) {
-  transform: translateY(6.5px) rotate(45deg);
+  transform: translateY(8px) rotate(45deg);
 }
 
 .navbar-toggle.is-open span:nth-child(2) {
@@ -113,19 +113,14 @@
 }
 
 .navbar-toggle.is-open span:nth-child(3) {
-  transform: translateY(-6.5px) rotate(-45deg);
+  transform: translateY(-8px) rotate(-45deg);
 }
 
 .navbar-mobile {
   display: none;
-  flex-direction: column;
-  gap: 1.2rem;
-  margin-top: 1.2rem;
-  padding-top: 1.2rem;
-  border-top: 1px solid var(--glow);
 }
 
-@media (max-width: 820px) {
+@media (max-width: 900px) {
   .navbar-links {
     display: none;
   }
@@ -134,16 +129,17 @@
     display: flex;
   }
 
-  .navbar-mobile {
-    max-height: 0;
-    overflow: hidden;
-    opacity: 0;
-    transition: max-height 0.4s ease, opacity 0.3s ease;
+  .navbar-mobile.is-open {
+    display: grid;
+    gap: 0.3rem;
+    margin-top: 0.7rem;
+    padding: 0.8rem 0 1rem;
+    border-top: 1px solid var(--line);
   }
 
-  .navbar-mobile.is-open {
-    display: flex;
-    max-height: 320px;
-    opacity: 1;
+  .navbar-mobile .navbar-link {
+    padding: 0.6rem 0;
+    font-size: 1.15rem;
+    justify-self: start;
   }
 }

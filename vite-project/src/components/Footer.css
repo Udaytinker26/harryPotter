@@ -1,0 +1,33 @@
+.footer {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: 88vh;
+  padding: 6rem var(--gutter) 2rem;
+  text-align: center;
+  background:
+    linear-gradient(to bottom, var(--night), rgba(5, 7, 15, 0.35) 35%, rgba(5, 7, 15, 0.35) 70%, var(--night)),
+    url('/images/scenes/sky.jpg') center / cover;
+}
+
+.footer-inner {
+  align-self: center;
+  display: grid;
+  justify-items: center;
+}
+
+.footer .section-lede {
+  color: var(--text);
+  text-shadow: 0 1px 10px #000;
+}
+
+.footer .btn {
+  margin-top: 2rem;
+}
+
+.footer-note {
+  max-width: 44rem;
+  margin: 0 auto;
+  font-size: 1rem;
+  color: var(--text-soft);
+  text-wrap: balance;
+}

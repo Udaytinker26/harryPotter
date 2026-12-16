@@ -1,57 +1,38 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import './CursorTrail.css';
 
 const MAX_PARTICLES = 24;
-const SPAWN_INTERVAL_MS = 60;
+const SPAWN_INTERVAL_MS = 55;
 
-export default function CursorTrail({ activeKind, color }) {
-  const [particles, setParticles] = useState([]);
-  const lastSpawnRef = useRef(0);
-  const nextIdRef = useRef(0);
+// Spawns plain DOM nodes so moving the mouse never re-renders React.
+export default function CursorTrail({ activeKind }) {
+  const layerRef = useRef(null);
 
   useEffect(() => {
-    if (!activeKind) {
-      setParticles([]);
-      return;
-    }
+    const layer = layerRef.current;
+    const allowed = window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)');
+    let lastSpawn = 0;
 
     const handleMove = (e) => {
       const now = performance.now();
-      if (now - lastSpawnRef.current < SPAWN_INTERVAL_MS) return;
-      lastSpawnRef.current = now;
+      if (!allowed.matches || now - lastSpawn < SPAWN_INTERVAL_MS) return;
+      if (layer.childElementCount >= MAX_PARTICLES) return;
+      lastSpawn = now;
 
-      const id = nextIdRef.current++;
-      setParticles((prev) => {
-        const next = [...prev, { id, x: e.clientX, y: e.clientY }];
-        return next.length > MAX_PARTICLES ? next.slice(next.length - MAX_PARTICLES) : next;
-      });
+      const particle = document.createElement('span');
+      particle.className = `cursor-particle cursor-particle--${activeKind}`;
+      particle.style.left = `${e.clientX}px`;
+      particle.style.top = `${e.clientY}px`;
+      particle.addEventListener('animationend', () => particle.remove());
+      layer.append(particle);
     };
 
     window.addEventListener('mousemove', handleMove);
-    return () => window.removeEventListener('mousemove', handleMove);
+    return () => {
+      window.removeEventListener('mousemove', handleMove);
+      layer.replaceChildren();
+    };
   }, [activeKind]);
 
-  const removeParticle = (id) => {
-    setParticles((prev) => prev.filter((p) => p.id !== id));
-  };
-
-  if (!activeKind) return null;
-
-  return (
-    <div className="cursor-trail" aria-hidden="true">
-      {particles.map((p) => (
-        <span
-          key={p.id}
-          className={`cursor-particle cursor-particle--${activeKind}`}
-          style={{
-            left: `${p.x}px`,
-            top: `${p.y}px`,
-            background: color || undefined,
-            boxShadow: color ? `0 0 8px ${color}` : undefined,
-          }}
-          onAnimationEnd={() => removeParticle(p.id)}
-        />
-      ))}
-    </div>
-  );
+  return <div className="cursor-trail" aria-hidden="true" ref={layerRef} />;
 }

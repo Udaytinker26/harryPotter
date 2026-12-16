@@ -6,151 +6,103 @@ import './Hero.css';
 gsap.registerPlugin(ScrollTrigger);
 
 const SCENES = [
-  { id: 'scene-1', start: 0, end: 0.18 },
-  { id: 'scene-2', start: 0.18, end: 0.36 },
-  { id: 'scene-3', start: 0.36, end: 0.56 },
-  { id: 'scene-4', start: 0.56, end: 0.78 },
-  { id: 'scene-5', start: 0.78, end: 1 },
+  { title: 'Hogwarts Awaits', text: 'Scroll slowly. The boats leave when you do.', end: 0.14 },
+  { title: 'A Castle Wrapped in Mist', text: 'Beyond the dark lake, ancient stones hold a thousand years of magic.', end: 0.36 },
+  { title: 'The Castle Lets You In', text: 'Candlelight spills out, and somewhere inside a hat clears its throat.', end: 0.56 },
+  { title: 'The Great Hall', text: 'A thousand candles drift beneath a ceiling alive with stars.', end: 0.8 },
+  { title: 'Your Story Begins Here', text: 'Four tables. One stool. Everybody is looking at you.', end: 1.01 },
 ];
 
 export default function Hero() {
-  const containerRef = useRef(null);
+  const sectionRef = useRef(null);
   const videoRef = useRef(null);
-  const sceneRefs = useRef({});
-  const activeIdRef = useRef(null);
 
   useEffect(() => {
+    const section = sectionRef.current;
     const video = videoRef.current;
-    const container = containerRef.current;
-    let st;
-    const timelines = {};
+    let targetProgress = 0;
+    let shownTime = 0;
+    let activeIndex = -1;
 
-    const setupScrub = () => {
-      const existing = ScrollTrigger.getById('hero-scrub');
-      existing && existing.kill();
-      gsap.killTweensOf('.hero-scene, .hero-scene *');
-      activeIdRef.current = null;
-      const duration = video.duration || 0;
-
-      SCENES.forEach((scene) => {
-        const el = sceneRefs.current[scene.id];
-        if (!el) return;
-        const heading = el.querySelector('h1, h2');
-        const para = el.querySelector('p');
-        const cta = el.querySelector('.hero-cta');
-
-        gsap.set(el, { autoAlpha: 0 });
-
-        const tl = gsap.timeline({ paused: true });
-        tl.fromTo(el, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 });
-        tl.fromTo(
-          heading,
-          { opacity: 0, y: 50, filter: 'blur(16px)' },
-          { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.1, ease: 'power3.out' }
-        );
-        if (para) {
-          tl.fromTo(
-            para,
-            { opacity: 0, y: 30, filter: 'blur(10px)' },
-            { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1, ease: 'power3.out' },
-            '-=0.6'
-          );
-        }
-        if (cta) {
-          tl.fromTo(
-            cta,
-            { opacity: 0, y: 20 },
-            { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' },
-            '-=0.4'
-          );
-        }
-
-        timelines[scene.id] = tl;
-      });
+    const ctx = gsap.context(() => {
+      const timelines = gsap.utils.toArray('.hero-scene').map((el) =>
+        gsap.timeline({ paused: true })
+          .set(el, { autoAlpha: 1 })
+          .fromTo(
+            el.children,
+            { opacity: 0, y: 40, filter: 'blur(14px)' },
+            { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1, stagger: 0.2, ease: 'power3.out' }
+          )
+      );
 
       const applyProgress = (progress) => {
-        if (duration) {
-          video.currentTime = progress * duration;
-        }
-
-        const current = SCENES.find(
-          (scene) => progress >= scene.start && progress < scene.end
-        ) || SCENES[SCENES.length - 1];
-
-        if (current.id !== activeIdRef.current) {
-          if (activeIdRef.current && timelines[activeIdRef.current]) {
-            timelines[activeIdRef.current].reverse();
-          }
-          timelines[current.id].play();
-          activeIdRef.current = current.id;
-        }
+        targetProgress = progress;
+        const next = SCENES.findIndex((scene) => progress < scene.end);
+        if (next === activeIndex) return;
+        // Leave quickly so two scenes never sit on top of each other.
+        timelines[activeIndex]?.timeScale(4).reverse();
+        timelines[next].timeScale(1).play();
+        activeIndex = next;
       };
 
-      st = ScrollTrigger.create({
-        id: 'hero-scrub',
-        trigger: container,
+      const trigger = ScrollTrigger.create({
+        trigger: section,
         start: 'top top',
-        end: '+=500%',
+        end: '+=450%',
         pin: true,
         anticipatePin: 1,
-        scrub: 0.5,
         onUpdate: (self) => applyProgress(self.progress),
       });
+      applyProgress(trigger.progress);
+    }, section);
 
-      applyProgress(st.progress);
+    // Ease the video towards the scroll position, one seek at a time.
+    const seek = () => {
+      if (!video.duration || video.seeking) return;
+      const target = targetProgress * (video.duration - 0.05);
+      const gap = target - shownTime;
+      if (Math.abs(gap) < 0.02) return;
+      shownTime += gap * 0.25;
+      video.currentTime = shownTime;
     };
-
-    if (video.readyState >= 1) {
-      setupScrub();
-    } else {
-      video.addEventListener('loadedmetadata', setupScrub, { once: true });
-    }
+    gsap.ticker.add(seek);
 
     return () => {
-      st && st.kill();
-      Object.values(timelines).forEach((tl) => tl.kill());
+      gsap.ticker.remove(seek);
+      ctx.revert();
     };
   }, []);
 
   return (
-    <section className="hero" id="hero" ref={containerRef}>
+    <section className="hero" id="hero" ref={sectionRef}>
       <video
         ref={videoRef}
         className="hero-video"
         src="/video/one.mp4"
+        poster="/images/scenes/lake.jpg"
         muted
         playsInline
         preload="auto"
+        aria-hidden="true"
+        tabIndex={-1}
       />
-
       <div className="hero-vignette" />
 
-      <div className="hero-overlay">
-        <div className="hero-scene" ref={(el) => (sceneRefs.current['scene-1'] = el)}>
-          <h1>Hogwarts Awaits</h1>
-        </div>
-
-        <div className="hero-scene" ref={(el) => (sceneRefs.current['scene-2'] = el)}>
-          <h2>A Castle Wrapped in Mist</h2>
-          <p>Beyond the dark lake, ancient stones hold a thousand years of magic.</p>
-        </div>
-
-        <div className="hero-scene" ref={(el) => (sceneRefs.current['scene-3'] = el)}>
-          <h2>Through the Stained Glass</h2>
-          <p>Candlelight flickers along corridors where portraits whisper of old tales.</p>
-        </div>
-
-        <div className="hero-scene" ref={(el) => (sceneRefs.current['scene-4'] = el)}>
-          <h2>The Great Hall</h2>
-          <p>A thousand candles drift beneath a ceiling alive with stars.</p>
-        </div>
-
-        <div className="hero-scene" ref={(el) => (sceneRefs.current['scene-5'] = el)}>
-          <h2>Your Story Begins Here</h2>
-          <p>Step before the ancient throne and look up into an infinite, magical sky.</p>
-          <button className="hero-cta">Enter the Wizarding World</button>
-        </div>
-      </div>
+      {SCENES.map(({ title, text }, i) => {
+        const Heading = i === 0 ? 'h1' : 'h2';
+        return (
+          <div className="hero-scene" key={title}>
+            <Heading>{title}</Heading>
+            <p>{text}</p>
+            {i === 0 && <span className="hero-cue" aria-hidden="true" />}
+            {i === SCENES.length - 1 && (
+              <div>
+                <a className="btn" href="#sorting">Take your seat</a>
+              </div>
+            )}
+          </div>
+        );
+      })}
     </section>
   );
 }

@@ -1,0 +1,168 @@
+.years {
+  position: relative;
+  padding: 2rem 0;
+}
+
+.parchment {
+  --ink-brown: #3a2210;
+  position: relative;
+  padding: clamp(5rem, 11vh, 8rem) var(--gutter);
+  color: var(--ink-brown);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .011' numOctaves='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .2 0 0 0 0 .06 0 0 0 1 -.42'/%3E%3C/filter%3E%3Crect width='900' height='900' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(to right, rgba(92, 54, 18, 0.55), transparent 14%, transparent 86%, rgba(92, 54, 18, 0.55)),
+    #dcc494;
+}
+
+.parchment-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.parchment ::selection {
+  background: var(--ink-brown);
+  color: #f0dfb8;
+}
+
+.parchment h2 {
+  text-align: center;
+  font-family: var(--display);
+  font-size: clamp(2.1rem, 5vw, 4rem);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.parchment-lede {
+  max-width: 36rem;
+  margin: 1rem auto 0;
+  text-align: center;
+  font-size: clamp(1.2rem, 1.6vw, 1.35rem);
+  font-style: italic;
+}
+
+.year-track {
+  --path-x: 50%;
+  --amp: 46px;
+  position: relative;
+  margin-top: 4.5rem;
+}
+
+.year {
+  width: 38%;
+  opacity: 0.32;
+  transition: opacity 0.9s ease;
+}
+
+.year.is-reached {
+  opacity: 1;
+}
+
+.year:nth-child(even) {
+  margin-left: 62%;
+}
+
+.year + .year {
+  margin-top: 1rem;
+}
+
+.year-term {
+  font-style: italic;
+  font-size: 1.15rem;
+  color: #6f3411;
+}
+
+.year h3 {
+  margin: 0.1rem 0 0.5rem;
+  font-family: var(--caps);
+  font-weight: 600;
+  font-size: clamp(1.4rem, 2.3vw, 1.95rem);
+  line-height: 1.2;
+}
+
+.year-place {
+  display: inline-block;
+  margin: 0.8rem 0 0.5rem;
+  padding: 0.25rem 0.9rem;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+  outline: 1px solid rgba(58, 34, 16, 0.4);
+  outline-offset: 3px;
+  font-style: italic;
+}
+
+.year-published {
+  font-size: 1.05rem;
+}
+
+.prints {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.print {
+  position: absolute;
+  left: calc(var(--path-x) + var(--sway) * var(--amp) + var(--side) * 10px - 6px);
+  width: 12px;
+  height: 27px;
+  fill: var(--ink-brown);
+  opacity: 0;
+  transform: rotate(var(--turn));
+  transition: opacity 0.6s ease;
+}
+
+.print.is-inked {
+  opacity: 0.32;
+}
+
+.print.is-fresh {
+  opacity: 1;
+}
+
+.map-label {
+  position: absolute;
+  left: calc(var(--path-x) + var(--sway) * var(--amp));
+  padding: 0.15rem 0.8rem;
+  transform: translate(-50%, 34px);
+  font-family: var(--caps);
+  font-weight: 600;
+  font-size: 1rem;
+  white-space: nowrap;
+  background: #ecd9af;
+  border: 1px solid var(--ink-brown);
+  transition: top 0.35s linear, left 0.35s linear;
+}
+
+.parchment-end {
+  margin-top: 7rem;
+  text-align: center;
+  font-family: var(--display);
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+}
+
+@media (max-width: 800px) {
+  .year-track {
+    --path-x: 16px;
+    --amp: 8px;
+  }
+
+  .year,
+  .year:nth-child(even) {
+    width: auto;
+    margin-left: 62px;
+  }
+
+  .year + .year {
+    margin-top: 3.2rem;
+  }
+
+  .print {
+    left: calc(var(--path-x) + var(--sway) * var(--amp) + var(--side) * 7px - 5px);
+    width: 9px;
+    height: 20px;
+  }
+
+  .map-label {
+    display: none;
+  }
+}
